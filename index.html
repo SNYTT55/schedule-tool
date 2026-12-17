@@ -631,6 +631,59 @@
             font-weight: 700;
         }
 
+        /* 年度折疊區塊 */
+        .year-group {
+            border: 1px solid var(--grid-line);
+            border-radius: 10px;
+            background: #fff;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .year-group:last-child { margin-bottom: 0; }
+
+        .year-summary {
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-family: "SF Mono", monospace;
+            font-size: 12px;
+            font-weight: 800;
+            background: #f6f1e6;
+            color: var(--ink);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .year-summary::-webkit-details-marker { display: none; }
+
+        .year-summary::before {
+            content: "▸";
+            display: inline-block;
+            margin-right: 6px;
+            transition: transform 0.2s ease;
+            color: var(--accent);
+        }
+
+        .year-group[open] .year-summary::before {
+            transform: rotate(90deg);
+        }
+
+        .year-totals {
+            display: flex;
+            gap: 10px;
+            font-size: 11px;
+        }
+
+        .year-body {
+            padding: 6px 10px 6px;
+        }
+        .year-body .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+
         .config-row { display: flex; gap: 10px; }
         .config-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
         .config-label { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
@@ -695,7 +748,6 @@
         <div class="card-header">
             <div class="card-title">SHIFT CARD</div>
             <div class="shot-month-title" id="shotMonthTitle"></div>
-            <div class="card-sub">14:30-18:30 / 18:30-23:00</div>
         </div>
 
         <div id="vArea">
@@ -757,16 +809,7 @@
 
             <div class="admin-block">
                 <div class="block-head"><span class="section-title">歷史核銷紀錄</span></div>
-                <table class="stats-table">
-                    <thead>
-                        <tr>
-                            <th style="width:40%;">MONTH</th>
-                            <th style="color:var(--stamp-v);">V</th>
-                            <th style="color:var(--stamp-s);">S</th>
-                        </tr>
-                    </thead>
-                    <tbody id="statsRecordBody"></tbody>
-                </table>
+                <div id="statsRecordBody"></div>
             </div>
 
             <div class="admin-block">
@@ -1047,7 +1090,8 @@
         $("days-v").innerText = "0";
         $("salaryFormula").innerText = isHide ? "HIDDEN MODE" : "";
 
-        let pool = 0, sH = "", pL = "";
+        let pool = 0, pL = "";
+        const groupedByYear = {};
         const now = new Date();
         const currentYM = now.getFullYear() * 12 + (now.getMonth() + 1);
         const allKeys = getSortedKeys();
@@ -1071,7 +1115,9 @@
             let hA = (isCf || isPd) ? (parseFloat(localStorage.getItem(`lockA-${y}-${m}`)) || globalA) : globalA;
             let hB = (isCf || isPd) ? (parseFloat(localStorage.getItem(`lockB-${y}-${m}`)) || globalB) : globalB;
             let mbt = parseFloat(localStorage.getItem(`bt-${y}-${m}`)) || 0;
-            let mvb = Math.round(v * (hA / 30)), vt = mvb + mbv;
+            let mvb = Math.round(v * (hA / 30));
+            let vt = mvb + mbv;
+            let st = (hA + hB) - mvb + (mbt - mbv);
 
             if (!isPd && vt > 0) {
                 pool += vt;
@@ -1089,10 +1135,16 @@
                 </div>`;
             }
 
-            sH += `<tr>
+            // 依年份分組並累計年度總額
+            if (!groupedByYear[y]) {
+                groupedByYear[y] = { rows: "", sumV: 0, sumS: 0 };
+            }
+            groupedByYear[y].sumV += vt;
+            groupedByYear[y].sumS += st;
+            groupedByYear[y].rows += `<tr>
                 <td>${isPd ? '● ' : '○ '}${fmt(y, m)}</td>
                 <td style="color:var(--stamp-v)">$${isHide ? '--' : vt.toLocaleString()}</td>
-                <td style="color:var(--stamp-s)">$${isHide ? '--' : ((hA + hB) - mvb + (mbt - mbv)).toLocaleString()}</td>
+                <td style="color:var(--stamp-s)">$${isHide ? '--' : st.toLocaleString()}</td>
             </tr>`;
 
             if (y == Y.value && m == M.value) {
@@ -1102,9 +1154,37 @@
             }
         });
 
+        // 年份由新到舊排序，預設只展開最新一年
+        const yearsDesc = Object.keys(groupedByYear).map(Number).sort((a, b) => b - a);
+        const sH = yearsDesc.map((y, idx) => {
+            const g = groupedByYear[y];
+            const openAttr = idx === 0 ? "open" : "";
+            return `<details class="year-group" ${openAttr}>
+                <summary class="year-summary">
+                    <span>${y} 年</span>
+                    <span class="year-totals">
+                        <span style="color:var(--stamp-v);">V $${isHide ? '--' : g.sumV.toLocaleString()}</span>
+                        <span style="color:var(--stamp-s);">S $${isHide ? '--' : g.sumS.toLocaleString()}</span>
+                    </span>
+                </summary>
+                <div class="year-body">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40%;">MONTH</th>
+                                <th style="color:var(--stamp-v);">V</th>
+                                <th style="color:var(--stamp-s);">S</th>
+                            </tr>
+                        </thead>
+                        <tbody>${g.rows}</tbody>
+                    </table>
+                </div>
+            </details>`;
+        }).join('');
+
         $("pendingTotal").innerText = isHide ? "$--" : `$${pool.toLocaleString()}`;
         $("pendingList").innerHTML = pL || '<div style="text-align:center;padding:16px 0;color:var(--ink-soft);font-size:12px;">目前沒有待核銷項目</div>';
-        $("statsRecordBody").innerHTML = sH;
+        $("statsRecordBody").innerHTML = sH || '<div style="text-align:center;padding:16px 0;color:var(--ink-soft);font-size:12px;">尚無歷史核銷紀錄</div>';
     }
 
     $("copyFinalBtn").onclick = () => {
