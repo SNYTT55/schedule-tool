@@ -4,238 +4,789 @@
     <link rel="apple-touch-icon" href="icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>🦭🦭🦭🦭🦭</title>
+    <title>STAMP CARD</title>
     <style>
-        :root { 
-            --v-clr: #0984e3; --s-clr: #00cec9; --bg: #f0f7fa; 
-            --danger: #74b9ff; --success: #00cec9; 
-            --card-grad: radial-gradient(circle at top left, #1e90ff 0%, #0652ad 70%, #0a3d62 100%);
+        :root {
+            --desk-bg: #ebe5d9;
+            --card-bg: #fcfaf4;
+            --card-edge: #e2d9c8;
+            --ink: #3b332b;
+            --ink-soft: #8c8070;
+            --grid-line: #e8e1d3;
+            --stamp-v: #c04338;      /* 實心朱紅印章 V */
+            --stamp-s: #345c7a;      /* 實心靛藍印章 S */
+            --stamp-paid: #b83b32;   /* 核銷大紅章 */
+            --accent: #6e5a44;
         }
 
         * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
 
-        body { 
-            font-family: -apple-system, system-ui, sans-serif; 
-            background: var(--bg); 
-            display: flex; 
-            justify-content: center; 
-            padding: 10px; 
-            margin: 0; 
-            touch-action: manipulation; 
-            overflow-x: hidden;
-        }
-        
-        .container { 
-            background: white; padding: 25px 15px; border-radius: 40px; 
-            box-shadow: 0 20px 50px rgba(9, 132, 227, 0.1); width: 100%; max-width: 480px; 
-            position: relative; border: 3px solid #e1f0f7; margin-top: 25px;
-        }
-
-        .container::before { 
-            content: "🦭"; position: absolute; top: -23px; left: 50%; transform: translateX(-50%); 
-            background: white; width: 46px; height: 46px; border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center; font-size: 24px; 
-            box-shadow: 0 6px 15px rgba(10, 61, 98, 0.3); border: 3px solid #eefaff; z-index: 10;
-        }
-        
-        .mode-switcher { background: #e1f0f7; border-radius: 20px; display: flex; padding: 5px; margin-bottom: 20px; }
-        .mode-btn { flex: 1; border: none; padding: 12px; border-radius: 15px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.3s; color: #5a8da3; background: transparent; }
-        .mode-btn.active { background: white; color: var(--v-clr); box-shadow: 0 4px 15px rgba(9, 132, 227, 0.1); }
-
-        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .legend-area { display: flex; flex-direction: column; gap: 2px; }
-        .legend-staff { display: flex; gap: 15px; font-size: 14px; font-weight: 800; color: #444; }
-        .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-right: 6px; vertical-align: middle; }
-        .v-bg { background: var(--v-clr); } .s-bg { background: var(--s-clr); }
-        
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 15px; }
-        .weekday { text-align: center; font-size: 12px; color: #8eb3c5; font-weight: 800; padding-bottom: 8px; }
-        
-        .day { 
-            aspect-ratio: 0.82; display: flex; flex-direction: column; border-radius: 18px; 
-            border: 2px solid #f0f7fa; overflow: hidden; background: #fff; cursor: pointer; 
-            position: relative; -webkit-user-select: none; user-select: none;
-        }
-        .day.empty { background: #f0f7fa; }
-        .date-num { font-size: 11px; padding: 6px; color: #8eb3c5; font-weight: bold; position: absolute; z-index: 2; }
-        .slot { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: white; }
-        
-        .is-full-v .slot-am { flex: 1; font-size: 16px; background: var(--v-clr); }
-        .is-full-s .slot-am { flex: 1; font-size: 16px; background: var(--s-clr); }
-        .is-full-v .slot-pm, .is-full-s .slot-pm { display: none; }
-
-        .salary-card { 
-            position: relative; border-radius: 22px; padding: 22px 24px; 
-            display: none; margin-top: 15px; 
-            background: var(--card-grad); 
-            border: 1.5px solid rgba(255, 255, 255, 0.3); 
-            box-shadow: 0 12px 30px rgba(10, 61, 98, 0.25); 
-            transition: all 0.4s ease; cursor: pointer; overflow: hidden; 
-        }
-        .salary-card.show { display: block; animation: slideUp 0.4s ease; }
-        
-        #salary-title { 
-            font-size: 14px; font-weight: 800; color: rgba(255, 255, 255, 0.95) !important; 
-            letter-spacing: 1px; margin-bottom: 8px;
-        }
-        .salary-main { font-size: 24px; font-weight: 900; color: #ffffff !important; letter-spacing: -0.5px; }
-        
-        #days-v { font-size: 18px; font-weight: 800; color: #ffffff !important; }
-        #days-v + small { font-size: 11px; font-weight: 700; color: #ffffff !important; opacity: 0.8; }
-        #salaryFormula { 
-            font-size: 9px; font-weight: 600; color: rgba(255, 255, 255, 0.5) !important; 
-            font-family: 'SF Mono', 'Roboto Mono', monospace; margin-top: 2px;
-        }
-        
-        #statusBadge { 
-            background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.2); 
-            border-radius: 8px; padding: 4px 10px; font-size: 10px; font-weight: 900; color: #ffffff !important; 
-        }
-
-        .bonus-hint { font-size: 11px; font-weight: 800; color: #ffffff !important; opacity: 0.7; }
-        .bonus-container { max-height: 0; opacity: 0; transition: all 0.4s ease; margin-top: 0; overflow: hidden; }
-        .salary-card.active .bonus-container { max-height: 80px; opacity: 1; margin-top: 18px; }
-        .bonus-inner { display: flex; gap: 10px; }
-        
-        .bonus-box { 
-            flex: 1; background: rgba(0, 0, 0, 0.15); padding: 10px 12px; border-radius: 12px; 
-            display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.1); 
-        }
-        .bonus-box label { font-size: 11px; font-weight: 800; color: #74b9ff !important; flex-shrink: 0; }
-        .bonus-box input { 
-            border: none; background: transparent; color: #ffffff !important; 
-            width: 100%; font-weight: 900; outline: none; text-align: right; font-size: 14px; 
-        }
-
-        .salary-card.is-paid { 
-            background: #ffffff !important; border: 1.5px solid var(--s-clr) !important; 
-            box-shadow: 0 8px 20px rgba(0, 206, 201, 0.12) !important;
-        }
-        .salary-card.is-paid :is(#salary-title, .salary-main, #days-v, #days-v + small, #salaryFormula, .bonus-hint, #statusBadge) { 
-            color: #009a9a !important; text-shadow: none !important; 
-        }
-        .salary-card.is-paid #statusBadge { background: white; color: #009a9a; transform: rotate(-6deg); font-size: 16px; }
-        .salary-card.is-paid .bonus-box { background: rgba(0, 206, 201, 0.05); border-color: rgba(0, 206, 201, 0.1); }
-        .salary-card.is-paid .bonus-box label { color: #009a9a !important; }
-        .salary-card.is-paid .bonus-box input { color: #009a9a !important; }
-
-        /* 行政與歷史區 */
-        #adminArea { margin-top: 20px; display: none; width: 100%; }
-        .admin-section { background: white; border: 2px solid #e1f0f7; border-radius: 25px; padding: 18px; margin-bottom: 15px; width: 100%; }
-        .section-title { font-size: 14px; font-weight: 800; color: var(--v-clr); display: block; margin-bottom: 15px; }
-        .pending-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f7fa; width: 100%; gap: 10px; }
-        .pending-left { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; }
-        .pending-ym { font-size: 12px; font-weight: 800; color: #444; flex-shrink: 0; }
-        .pending-formula { font-size: 6px; color: #828282; font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pending-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-        .pending-amount { font-size: 14px; font-weight: 900; color: var(--v-clr); }
-        .quick-pay-btn { border: none; padding: 6px 10px; border-radius: 6px; font-size: 10px; font-weight: 900; cursor: pointer; transition: 0.3s; }
-        .quick-pay-btn.btn-ready { background: var(--danger) !important; color: #fff !important; }
-        .quick-pay-btn.btn-wait { background: #fff !important; color: #b2bec3 !important; cursor: not-allowed; }
-        .config-row { display: flex; gap: 15px; width: 100%; }
-        .config-group { flex: 1; display: flex; flex-direction: column; }
-        .config-label { font-size: 10px; color: #8eb3c5; font-weight: bold; margin-bottom: 6px; }
-        .config-input { width: 100%; border: 2px solid #e1f0f7; padding: 12px; border-radius: 15px; outline: none; font-weight: 800; color: #444; background: #fff; text-align: center; font-size: 16px; }
-        #yearSel, #monthSel { border: 2px solid #e1f0f7; background: white; font-weight: bold; padding: 6px 12px; border-radius: 12px; color: var(--v-clr); outline: none; font-size: 14px; }
-        .note-area { width: 100%; border: 2px solid #e1f0f7; border-radius: 20px; padding: 15px; height: 75px; margin-top: 15px; background: #fff; resize: none; outline: none; font-size: 16px; }
-        .stats-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .stats-table td { padding: 15px 0; border-bottom: 1px solid #f0f7fa; font-weight: 800; text-align: center; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", sans-serif;
+            background-color: var(--desk-bg);
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            padding: 18px 12px 60px;
             margin: 0;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
+
+        .card-wrap {
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+        }
+
+        /* 頂部卡片外標與模式切換 */
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 4px;
+            gap: 8px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            color: var(--accent);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .shot-btn {
+            border: 1px solid #cbbda7;
+            background: var(--card-bg);
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .shot-btn:active { background: #efe8da; }
+
+        .mode-switcher {
+            display: flex;
+            background: rgba(59, 51, 43, 0.08);
+            padding: 3px;
+            border-radius: 6px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-soft);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .mode-btn.active {
+            background: var(--card-bg);
+            color: var(--ink);
+            box-shadow: 0 1px 4px rgba(59, 51, 43, 0.14);
+        }
+
+        /* --- 厚磅實體集點卡主體 --- */
+        .stamp-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--card-edge);
+            border-radius: 16px;
+            padding: 22px 16px 20px;
+            box-shadow:
+                0 1px 0 #ede6d6,
+                0 12px 28px rgba(59, 51, 43, 0.12);
+            position: relative;
+        }
+
+        /* 頂部掛孔裝飾 */
+        .punch-hole {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--desk-bg);
+            box-shadow: inset 0 1.5px 3px rgba(0,0,0,0.18);
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .card-header {
+            text-align: center;
+            padding-top: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid var(--grid-line);
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-family: "Georgia", "PingFang TC", serif;
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            color: var(--ink);
+            margin-bottom: 3px;
+        }
+
+        .card-sub {
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            color: var(--ink-soft);
+            font-family: "SF Mono", monospace;
+        }
+
+        /* 截圖模式專用大標題 */
+        .shot-month-title {
+            display: none;
+            font-family: "Georgia", "SF Mono", serif;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        /* 控制列 */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .legend-staff {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            align-items: center;
+            color: var(--ink);
+        }
+
+        .mini-stamp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 800;
+            margin-right: 5px;
+            color: #fff;
+        }
+        .mini-v { background: var(--stamp-v); }
+        .mini-s { background: var(--stamp-s); }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lock-btn {
+            height: 30px;
+            padding: 0 10px;
+            border: 1.5px solid var(--ink);
+            background: transparent;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .lock-btn.active {
+            background: var(--stamp-paid);
+            border-color: var(--stamp-paid);
+            color: #fff;
+        }
+
+        #yearSel, #monthSel {
+            border: 1px solid #c9beaa;
+            background: #fff;
+            color: var(--ink);
+            font-family: "SF Mono", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 6px;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        /* 清爽對齊蓋章格子區 */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            padding-bottom: 4px;
+            font-family: "SF Mono", monospace;
+            letter-spacing: 0.04em;
+        }
+
+        .day {
+            aspect-ratio: 0.84;
+            border: 1px solid var(--grid-line);
+            border-radius: 10px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+            padding: 2px;
+            transition: background 0.12s;
+        }
+
+        .day:active { background: #f2ece0; }
+
+        .day.empty {
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: default;
+        }
+
+        .date-num {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 9px;
+            font-weight: 600;
+            color: #b5a998;
+            font-family: "SF Mono", monospace;
+        }
+
+        /* 實心對齊圓形印章 */
+        .stamps-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            width: 100%;
+            height: 100%;
+            padding-top: 10px;
+        }
+
+        .stamp {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .stamp-v { background: var(--stamp-v); }
+        .stamp-s { background: var(--stamp-s); }
+
+        .is-full-v .stamp,
+        .is-full-s .stamp {
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
+        }
+
+        .is-full-v .stamp-pm,
+        .is-full-s .stamp-pm { display: none; }
+
+        /* 截圖模式底部圖例 */
+        .shot-legend {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding-top: 12px;
+            border-top: 1px solid var(--grid-line);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        /* 撕票虛線分隔 */
+        .perforation {
+            border-top: 1.5px dashed #cfc5b3;
+            margin: 14px -16px;
+            position: relative;
+        }
+        .perforation::before,
+        .perforation::after {
+            content: "";
+            position: absolute;
+            top: -8px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--desk-bg);
+        }
+        .perforation::before { left: -8px; }
+        .perforation::after { right: -8px; }
+
+        /* 核銷存根聯（薪資卡） */
+        .salary-card {
+            display: none;
+            position: relative;
+            padding: 4px 2px 2px;
+            cursor: pointer;
+        }
+
+        .salary-card.show {
+            display: block;
+            animation: stampIn 0.25s ease;
+        }
+
+        @keyframes stampIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .stub-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        #salary-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--ink-soft);
+            font-family: "SF Mono", monospace;
+        }
+
+        #statusBadge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border: 1.5px solid var(--accent);
+            border-radius: 999px;
+            color: var(--accent);
+            background: transparent;
+            letter-spacing: 0.06em;
+        }
+
+        .salary-card.is-paid #statusBadge {
+            border: 2px solid var(--stamp-paid);
+            color: var(--stamp-paid);
+            font-size: 12px;
+            padding: 3px 11px;
+            transform: rotate(-6deg);
+            background: rgba(184, 59, 50, 0.05);
+        }
+
+        .stub-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .salary-main {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.5px;
+            line-height: 1;
+            font-family: "SF Mono", monospace;
+        }
+
+        .salary-card.is-paid .salary-main { color: var(--stamp-paid); }
+
+        #salaryFormula {
+            font-size: 10px;
+            color: var(--ink-soft);
+            font-family: "SF Mono", monospace;
+            margin-top: 4px;
+        }
+
+        .bonus-hint {
+            font-size: 10px;
+            color: var(--accent);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .bonus-container {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .salary-card.active .bonus-container {
+            max-height: 80px;
+            opacity: 1;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dotted #cfc5b3;
+        }
+
+        .bonus-inner { display: flex; gap: 10px; }
+
+        .bonus-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #c9beaa;
+            background: #fff;
+            padding: 6px 9px;
+            border-radius: 6px;
+        }
+
+        .bonus-box label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--ink-soft);
+        }
+
+        .bonus-box input {
+            border: none;
+            background: transparent;
+            width: 68px;
+            text-align: right;
+            font-family: "SF Mono", monospace;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .note-area {
+            width: 100%;
+            margin-top: 14px;
+            border: 1px solid var(--grid-line);
+            border-radius: 10px;
+            background: #fff;
+            padding: 10px 12px;
+            height: 66px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--ink);
+            resize: none;
+            outline: none;
+        }
+
+        /* --- 截圖模式狀態 --- */
+        body.screenshot-mode {
+            padding-top: 28px;
+        }
+        body.screenshot-mode .mode-switcher,
+        body.screenshot-mode .card-label,
+        body.screenshot-mode .toolbar,
+        body.screenshot-mode .perforation,
+        body.screenshot-mode .salary-card,
+        body.screenshot-mode .note-area,
+        body.screenshot-mode .card-title {
+            display: none !important;
+        }
+        body.screenshot-mode .top-row {
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        body.screenshot-mode .shot-month-title {
+            display: block;
+        }
+        body.screenshot-mode .shot-legend {
+            display: flex;
+        }
+        body.screenshot-mode .calendar-grid {
+            margin-bottom: 14px;
+        }
+        body.screenshot-mode .day {
+            cursor: default;
+        }
+
+        /* --- DATA 頁面 --- */
+        #adminArea { display: none; }
+
+        .admin-block {
+            padding: 14px 0;
+            border-bottom: 1.5px solid var(--grid-line);
+        }
+        .admin-block:last-child { border-bottom: none; }
+
+        .block-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        #pendingTotal {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--stamp-v);
+            margin-left: 6px;
+            font-family: "SF Mono", monospace;
+        }
+
+        .btn-mini {
+            border: 1px solid var(--ink);
+            background: transparent;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .pending-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px dotted #d6ccb8;
+            gap: 8px;
+        }
+        .pending-item:last-child { border-bottom: none; }
+        .pending-amount {
+            font-weight: 800;
+            font-size: 14px;
+            font-family: "SF Mono", monospace;
+            color: var(--stamp-v);
+        }
+
+        .quick-pay-btn {
+            border: 1px solid var(--ink);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .quick-pay-btn.btn-ready {
+            background: var(--stamp-paid);
+            border-color: var(--stamp-paid);
+            color: #fff;
+        }
+
+        .quick-pay-btn.btn-wait {
+            background: transparent;
+            color: #a69986;
+            border-color: #c7bca5;
+            cursor: not-allowed;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            font-family: "SF Mono", monospace;
+        }
+        .stats-table th {
+            padding-bottom: 6px;
+            border-bottom: 1.5px solid var(--ink);
+            color: var(--ink-soft);
+        }
+        .stats-table td {
+            padding: 10px 0;
+            border-bottom: 1px dotted #d6ccb8;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .config-row { display: flex; gap: 10px; }
+        .config-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        .config-label { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+        .config-input {
+            width: 100%;
+            border: 1px solid #c9beaa;
+            background: #fff;
+            padding: 9px;
+            border-radius: 6px;
+            font-family: "SF Mono", monospace;
+            font-size: 15px;
+            font-weight: 800;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+        .btn-solid {
+            flex: 1;
+            background: var(--ink);
+            color: var(--card-bg);
+            border: 1px solid var(--ink);
+            padding: 10px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-ghost {
+            flex: 1;
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--ink);
+            padding: 10px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="mode-switcher">
-        <button class="mode-btn active" onclick="switchMode('v')">排班模式</button>
-        <button class="mode-btn" onclick="switchMode('admin')">數據統計</button>
-    </div>
-    
-    <div id="vArea">
-        <div class="toolbar">
-            <div class="legend-area">
-                <div class="legend-staff"><div><span class="dot v-bg"></span>V</div><div><span class="dot s-bg"></span>S</div></div>
-                <div style="font-size:10px;color:#8eb3c5;font-weight:bold;">14:30-18:30 / 18:30-23:00</div>
-            </div>
-            <div style="display:flex; gap:8px;">
-                <button id="lockBtn" style="width:38px;height:38px;border-radius:50%;border:2px solid #e1f0f7;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="toggleConfirm()">
-                    <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#8eb3c5;stroke-width:3.5;"><path d="M20 6L9 17L4 12"></path></svg>
-                </button>
-                <select id="yearSel"></select><select id="monthSel"></select>
+<div class="card-wrap">
+    <div class="top-row">
+        <div class="card-label">STAMP CARD</div>
+        <div class="top-actions">
+            <button id="shotBtn" class="shot-btn" onclick="toggleScreenshot()">截圖</button>
+            <div class="mode-switcher">
+                <button class="mode-btn active" onclick="switchMode('v')">蓋章卡</button>
+                <button class="mode-btn" onclick="switchMode('admin')">核銷帳</button>
             </div>
         </div>
-        <div id="calendarGrid" class="calendar-grid"></div>
-        
-        <div class="salary-card" id="salaryCard" onclick="this.classList.toggle('active')">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div id="salary-title"></div>
-                <button id="statusBadge" type="button"></button>
+    </div>
+
+    <div class="stamp-card">
+        <div class="punch-hole"></div>
+        <div class="card-header">
+            <div class="card-title">SHIFT CARD</div>
+            <div class="shot-month-title" id="shotMonthTitle"></div>
+            <div class="card-sub">14:30-18:30 / 18:30-23:00</div>
+        </div>
+
+        <div id="vArea">
+            <div class="toolbar">
+                <div class="legend-staff">
+                    <div><span class="mini-stamp mini-v">V</span>V</div>
+                    <div><span class="mini-stamp mini-s">S</span>S</div>
+                </div>
+                <div class="controls">
+                    <button id="lockBtn" class="lock-btn" onclick="toggleConfirm()">確認</button>
+                    <select id="yearSel"></select>
+                    <select id="monthSel"></select>
+                </div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-                <div style="display:flex; align-items:baseline; gap:12px;">
-                    <div class="salary-main" id="pay-v">$0</div>
-                    <div style="text-align: left;">
-                        <div style="line-height:1.2;"><span id="days-v">0</span> <small>天</small></div>
+
+            <div id="calendarGrid" class="calendar-grid"></div>
+
+            <div class="shot-legend">
+                <div><span class="mini-stamp mini-v">V</span>V 班</div>
+                <div><span class="mini-stamp mini-s">S</span>S 班</div>
+            </div>
+
+            <div class="perforation"></div>
+
+            <div class="salary-card" id="salaryCard" onclick="this.classList.toggle('active')">
+                <div class="stub-head">
+                    <div id="salary-title"></div>
+                    <button id="statusBadge" type="button"></button>
+                </div>
+                <div class="stub-main">
+                    <div>
+                        <div class="salary-main" id="pay-v">$0</div>
                         <div id="salaryFormula"></div>
                     </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:15px; font-weight:800; font-family:'SF Mono',monospace;"><span id="days-v">0</span> DAYS</div>
+                        <div class="bonus-hint">點開填獎金</div>
+                    </div>
                 </div>
-                <div class="bonus-hint">🐚🐚🐚▾</div>
-            </div>
-            <div class="bonus-container" onclick="event.stopPropagation()">
-                <div class="bonus-inner">
-                    <div class="bonus-box"><label>月獎金</label><input type="number" id="bt_main" oninput="syncBonus()" placeholder="0" min="0"></div>
-                    <div class="bonus-box"><label>V獎金</label><input type="number" id="bv_main" oninput="syncBonus()" placeholder="0" min="0"></div>
+                <div class="bonus-container" onclick="event.stopPropagation()">
+                    <div class="bonus-inner">
+                        <div class="bonus-box"><label>月獎金</label><input type="number" id="bt_main" oninput="syncBonus()" placeholder="0" min="0"></div>
+                        <div class="bonus-box"><label>V獎金</label><input type="number" id="bv_main" oninput="syncBonus()" placeholder="0" min="0"></div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <textarea id="monthNote" class="note-area" placeholder="當月備註..."></textarea>
-    </div>
 
-    <div id="adminArea">
-        <div class="admin-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span class="section-title">🌊 未結明細 <span id="pendingTotal" style="color:var(--v-clr);">$0</span></span>
-                <button id="copyFinalBtn" style="background:#5a8da3; color:white; border:none; padding:6px 14px; border-radius:12px; font-size:11px; font-weight:bold; cursor:pointer;">複製明細</button>
-            </div>
-            <div id="pendingList"></div>
+            <textarea id="monthNote" class="note-area" placeholder="當月備註..."></textarea>
         </div>
 
-        <div class="admin-section">
-            <span class="section-title">📊 歷史紀錄</span>
-            <table class="stats-table">
-                <thead>
-                    <tr>
-                        <th style="color:#8eb3c5;padding-bottom:10px;width:40%;">月份</th>
-                        <th style="color:#8eb3c5;padding-bottom:10px;">V</th>
-                        <th style="color:#8eb3c5;padding-bottom:10px;">S</th>
-                    </tr>
-                </thead>
-                <tbody id="statsRecordBody"></tbody>
-            </table>
-        </div>
-
-        <div class="admin-section">
-            <span class="section-title">⚙️ 參數設定</span>
-            <div class="config-row">
-                <div class="config-group">
-                    <label class="config-label">參數 A</label>
-                    <input type="number" id="baseA" class="config-input" oninput="saveConfig()" placeholder="0">
+        <div id="adminArea">
+            <div class="admin-block">
+                <div class="block-head">
+                    <div><span class="section-title">未核銷明細</span><span id="pendingTotal">$0</span></div>
+                    <button id="copyFinalBtn" class="btn-mini">複製</button>
                 </div>
-                <div class="config-group">
-                    <label class="config-label">參數 B</label>
-                    <input type="number" id="baseB" class="config-input" oninput="saveConfig()" placeholder="0">
-                </div>
+                <div id="pendingList"></div>
             </div>
 
-            <div style="margin-top: 20px; border-top: 1px dashed #e1f0f7; padding-top: 15px;">
-                <span class="config-label" style="display: block; margin-bottom: 10px;">💾 資料備份 (Base64)</span>
-                <div style="display: flex; gap: 8px;">
-                    <button onclick="exportBase64()" style="flex: 1; background: var(--v-clr); color: white; border: none; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">複製備份</button>
-                    <button onclick="importBase64()" style="flex: 1; background: white; color: var(--v-clr); border: 2px solid var(--v-clr); padding: 12px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer;">匯入存檔</button>
+            <div class="admin-block">
+                <div class="block-head"><span class="section-title">歷史核銷紀錄</span></div>
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th style="width:40%;">MONTH</th>
+                            <th style="color:var(--stamp-v);">V</th>
+                            <th style="color:var(--stamp-s);">S</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsRecordBody"></tbody>
+                </table>
+            </div>
+
+            <div class="admin-block">
+                <div class="block-head"><span class="section-title">參數與備份</span></div>
+                <div class="config-row">
+                    <div class="config-group">
+                        <label class="config-label">參數 A</label>
+                        <input type="number" id="baseA" class="config-input" oninput="saveConfig()" placeholder="0" min="0">
+                    </div>
+                    <div class="config-group">
+                        <label class="config-label">參數 B</label>
+                        <input type="number" id="baseB" class="config-input" oninput="saveConfig()" placeholder="0" min="0">
+                    </div>
+                </div>
+                <div style="margin-top:14px;">
+                    <span class="config-label">資料備份 (Base64)</span>
+                    <div class="btn-row">
+                        <button onclick="exportBase64()" class="btn-solid">複製備份</button>
+                        <button onclick="importBase64()" class="btn-ghost">匯入存檔</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -273,9 +824,9 @@
 
     function copyText(text, successMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-                alert(successMsg);
-            }).catch(() => fallbackCopy(text, successMsg));
+            navigator.clipboard.writeText(text)
+                .then(() => alert(successMsg))
+                .catch(() => fallbackCopy(text, successMsg));
         } else {
             fallbackCopy(text, successMsg);
         }
@@ -312,10 +863,22 @@
     }
 
     function switchMode(m) {
+        if (document.body.classList.contains('screenshot-mode')) toggleScreenshot();
         document.querySelectorAll('.mode-btn').forEach((b, i) => b.classList.toggle('active', (i === 0 && m === 'v') || (i === 1 && m === 'admin')));
         $("vArea").style.display = (m === 'v' ? 'block' : 'none');
         $("adminArea").style.display = (m === 'admin' ? 'block' : 'none');
+        $("shotBtn").style.display = (m === 'v' ? 'inline-block' : 'none');
         if (m === 'admin') calc();
+    }
+
+    function toggleScreenshot() {
+        const isShot = document.body.classList.toggle('screenshot-mode');
+        $("shotBtn").innerText = isShot ? "返回" : "截圖";
+        if (isShot) {
+            $("vArea").style.display = 'block';
+            $("adminArea").style.display = 'none';
+            $("shotMonthTitle").innerText = `${Y.value} . ${String(M.value).padStart(2, '0')} 班表`;
+        }
     }
 
     function toggleConfirm() {
@@ -341,29 +904,32 @@
     function render() {
         let y = Y.value, m = M.value, k = `${KEY}-${y}-${m}`, data = JSON.parse(localStorage.getItem(k)) || {};
         let isPd = localStorage.getItem(`pd-${y}-${m}`) === 'true', isCf = localStorage.getItem(`cf-${y}-${m}`) === 'true';
-        $("lockBtn").style.borderColor = isCf ? "var(--success)" : "#e1f0f7";
-        $("lockBtn").style.background = isCf ? "var(--success)" : "white";
-        $("lockBtn").querySelector('svg').style.stroke = isCf ? "white" : "#8eb3c5";
+
+        $("lockBtn").classList.toggle('active', isCf);
+        $("lockBtn").innerText = isCf ? "已確認" : "確認";
+        $("shotMonthTitle").innerText = `${y} . ${String(m).padStart(2, '0')} 班表`;
+
         $("salaryCard").className = `salary-card ${isCf ? 'show' : ''} ${isPd ? 'is-paid' : ''}`;
-        $("statusBadge").innerText = isPd ? "已結清" : "待發放";
-        $("salary-title").innerText = `${fmt(y, m)} SETTLEMENT`;
+        $("statusBadge").innerText = isPd ? "已核銷 PAID" : "待核銷";
+        $("salary-title").innerText = `${fmt(y, m)} STUB`;
         $("bt_main").value = localStorage.getItem(`bt-${y}-${m}`) || "";
         $("bv_main").value = localStorage.getItem(`bv-${y}-${m}`) || "";
         $("bt_main").disabled = isPd;
         $("bv_main").disabled = isPd;
         $("monthNote").value = localStorage.getItem(`nt-${y}-${m}`) || "";
-        
+
         let fD = new Date(y, m - 1, 1).getDay(), dIM = new Date(y, m, 0).getDate();
         let h = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(w => `<div class="weekday">${w}</div>`).join('');
         for (let i = 0; i < fD; i++) h += '<div class="day empty"></div>';
         for (let d = 1; d <= dIM; d++) {
             let o = data[d] || { am: '', pm: '', mode: '' };
             let cls = (o.mode === 'full-v' ? 'is-full-v' : (o.mode === 'full-s' ? 'is-full-s' : ''));
-            h += `<div class="day ${cls} ${isCf ? 'locked' : ''}" onmousedown="stP(${d})" onmouseup="edP(${d})" onmouseleave="cancelP()" ontouchstart="stP(${d})" ontouchend="edP(${d})" ontouchcancel="cancelP()">
-                <div class="date-num">${d}</div><div style="flex:1; display:flex; flex-direction:column; width:100%;">
-                <div class="slot slot-am ${o.am ? o.am + '-bg' : ''}">${o.am.toUpperCase()}</div>
-                <div class="slot slot-pm ${o.pm ? o.pm + '-bg' : ''}">${o.pm.toUpperCase()}</div>
-                </div></div>`;
+            let amHtml = o.am ? `<div class="stamp stamp-${o.am} stamp-am">${o.am.toUpperCase()}</div>` : '';
+            let pmHtml = o.pm ? `<div class="stamp stamp-${o.pm} stamp-pm">${o.pm.toUpperCase()}</div>` : '';
+            h += `<div class="day ${cls}" onmousedown="stP(${d})" onmouseup="edP(${d})" onmouseleave="cancelP()" ontouchstart="stP(${d})" ontouchend="edP(${d})" ontouchcancel="cancelP()">
+                <div class="date-num">${d}</div>
+                <div class="stamps-wrap">${amHtml}${pmHtml}</div>
+            </div>`;
         }
         $("calendarGrid").innerHTML = h;
         calc();
@@ -377,16 +943,15 @@
     }
 
     function stP(d) {
+        if (document.body.classList.contains('screenshot-mode')) return;
         if (localStorage.getItem(`cf-${Y.value}-${M.value}`) === 'true') return;
         cancelP();
-        // 0.6秒 刪除單格
         pressTimer = setTimeout(() => {
             let k = `${KEY}-${Y.value}-${M.value}`, data = JSON.parse(localStorage.getItem(k)) || {};
             delete data[d];
             if (Object.keys(data).length === 0) localStorage.removeItem(k);
             else localStorage.setItem(k, JSON.stringify(data));
             render();
-            // 總共 1.5秒 整月清空（加確認防呆）
             pressTimer = setTimeout(() => {
                 pressTimer = null;
                 if (confirm(`確定要清空 ${fmt(Y.value, M.value)} 的所有排班與獎金嗎？`)) {
@@ -408,6 +973,7 @@
     }
 
     function hClick(d) {
+        if (document.body.classList.contains('screenshot-mode')) return;
         if (localStorage.getItem(`cf-${Y.value}-${M.value}`) === 'true') return;
         let k = `${KEY}-${Y.value}-${M.value}`, data = JSON.parse(localStorage.getItem(k)) || {};
         let ms = ['', 'full-v', 'full-s', 's-am-v-pm', 'v-am-s-pm'];
@@ -419,14 +985,9 @@
             'v-am-s-pm': { am: 'v', pm: 's', mode: 'v-am-s-pm' },
             'full-s': { am: 's', pm: 's', mode: 'full-s' }
         };
-
         if (n === '') { delete data[d]; } else { data[d] = map[n]; }
-
-        if (Object.keys(data).length === 0) {
-            localStorage.removeItem(k);
-        } else {
-            localStorage.setItem(k, JSON.stringify(data));
-        }
+        if (Object.keys(data).length === 0) localStorage.removeItem(k);
+        else localStorage.setItem(k, JSON.stringify(data));
         render();
     }
 
@@ -437,25 +998,27 @@
         calc();
     }
 
-    // 導出所有資料為 Base64 (支援 UTF-8 / Emoji)
     function exportBase64() {
-        const allData = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            allData[key] = localStorage.getItem(key);
+        try {
+            const allData = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                allData[key] = localStorage.getItem(key);
+            }
+            const jsonStr = JSON.stringify(allData);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binStr = '';
+            bytes.forEach(b => binStr += String.fromCharCode(b));
+            const base64Str = btoa(binStr);
+            copyText(base64Str, "整站存檔已轉為 Base64 並複製到剪貼簿！");
+        } catch (e) {
+            alert("導出失敗，請檢查瀏覽器權限。");
         }
-        const jsonStr = JSON.stringify(allData);
-        const bytes = new TextEncoder().encode(jsonStr);
-        let binStr = '';
-        bytes.forEach(b => binStr += String.fromCharCode(b));
-        const base64Str = btoa(binStr);
-        copyText(base64Str, "整站存檔已轉為 Base64 並複製到剪貼簿！");
     }
 
-    // 匯入 Base64 資料
     function importBase64() {
         const code = prompt("請貼上備份的 Base64 代碼：");
-        if (!code) return;
+        if (!code || code.trim() === "") return;
         try {
             const binStr = atob(code.trim());
             const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
@@ -480,7 +1043,6 @@
         let globalB = parseFloat($("baseB").value) || 0;
         let isHide = (globalA === 0);
 
-        // 先歸零當月顯示，避免刪光資料後殘留舊數字
         $("pay-v").innerText = isHide ? "$ --" : "$0";
         $("days-v").innerText = "0";
         $("salaryFormula").innerText = isHide ? "HIDDEN MODE" : "";
@@ -488,8 +1050,8 @@
         let pool = 0, sH = "", pL = "";
         const now = new Date();
         const currentYM = now.getFullYear() * 12 + (now.getMonth() + 1);
-
         const allKeys = getSortedKeys();
+
         allKeys.forEach(key => {
             let [y, m] = key.replace(KEY + "-", "").split('-').map(Number);
             let targetYM = y * 12 + m;
@@ -501,8 +1063,8 @@
 
             let isPd = localStorage.getItem(`pd-${y}-${m}`) === 'true';
             let isCf = localStorage.getItem(`cf-${y}-${m}`) === 'true';
-
             if (targetYM > currentYM && !isPd && !isCf) return;
+
             let mbv = parseFloat(localStorage.getItem(`bv-${y}-${m}`)) || 0;
             if (v === 0 && mbv === 0 && !isPd) return;
 
@@ -514,23 +1076,23 @@
             if (!isPd && vt > 0) {
                 pool += vt;
                 pL += `<div class="pending-item">
-                    <div style="flex:1;">
-                        <span style="font-weight:bold;">${fmt(y, m)}</span>
-                        <small style="color: #74b9ff; font-size: 10px; letter-spacing: 0.1em; opacity: 0.7;"> 
-                            ${isHide ? ' [ LOCKED ]' : `(${hA}/30)×${v}${mbv > 0 ? `+${mbv}` : ''}`}
-                        </small>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-weight:800; font-family:'SF Mono',monospace;">${fmt(y, m)}</div>
+                        <div style="color:var(--ink-soft); font-size:10px; font-family:'SF Mono',monospace;">
+                            ${isHide ? '[LOCKED]' : `(${hA}/30)×${v}${mbv > 0 ? `+${mbv}` : ''}`}
+                        </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:15px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                         <span class="pending-amount">$${isHide ? '--' : vt.toLocaleString()}</span>
-                        <button class="quick-pay-btn ${isCf ? 'btn-ready' : 'btn-wait'}" onclick="quickPay(${y},${m})">${isCf ? 'V' : '--'}</button>
+                        <button class="quick-pay-btn ${isCf ? 'btn-ready' : 'btn-wait'}" onclick="quickPay(${y},${m})">${isCf ? '核銷' : '待確'}</button>
                     </div>
                 </div>`;
             }
 
             sH += `<tr>
-                <td>${isPd ? '🆗 ' : '💬 '} ${fmt(y, m)}</td>
-                <td style="color:var(--v-clr)">$${isHide ? '--' : vt.toLocaleString()}</td>
-                <td style="color:var(--s-clr)">$${isHide ? '--' : ((hA + hB) - mvb + (mbt - mbv)).toLocaleString()}</td>
+                <td>${isPd ? '● ' : '○ '}${fmt(y, m)}</td>
+                <td style="color:var(--stamp-v)">$${isHide ? '--' : vt.toLocaleString()}</td>
+                <td style="color:var(--stamp-s)">$${isHide ? '--' : ((hA + hB) - mvb + (mbt - mbv)).toLocaleString()}</td>
             </tr>`;
 
             if (y == Y.value && m == M.value) {
@@ -541,7 +1103,7 @@
         });
 
         $("pendingTotal").innerText = isHide ? "$--" : `$${pool.toLocaleString()}`;
-        $("pendingList").innerHTML = pL || '<div style="text-align:center;padding:20px 0;color:#0984e3;font-size:12px;opacity:0.6;">目前無待領項目</div>';
+        $("pendingList").innerHTML = pL || '<div style="text-align:center;padding:16px 0;color:var(--ink-soft);font-size:12px;">目前沒有待核銷項目</div>';
         $("statsRecordBody").innerHTML = sH;
     }
 
